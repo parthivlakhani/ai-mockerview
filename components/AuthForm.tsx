@@ -47,12 +47,13 @@ const AuthForm = ({type}: {type: FormType}) => {
             uid: userCredentials.user.uid,
             name: name!,
             email,
-            password,
           })
 
           if(!result?.success){
-            toast.error(result?.message);
+            toast.error(result?.message || 'Failed to create an account.');
+            return;
           }
+
           toast.success('Account created successfully. Please Sign In.');
           router.push('/sign-in');
         }else{
@@ -68,9 +69,15 @@ const AuthForm = ({type}: {type: FormType}) => {
             return;
           }
 
-          await signIn({
+          const result = await signIn({
             email, idToken
           })
+
+          if(!result?.success){
+            toast.error(result?.message || 'Sign in failed.');
+            return;
+          }
+
           toast.success('Sign in successfully.');
           router.push('/')
         }

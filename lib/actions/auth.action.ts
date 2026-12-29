@@ -13,7 +13,7 @@ export async function signUp(params:SignUpParams) {
 
         if(userRecord.exists){
             return{
-                succcess: false,
+                success: false,
                 message: 'User already exists. Please sign in instead.'
             }
         }
@@ -26,10 +26,10 @@ export async function signUp(params:SignUpParams) {
             success: true,
             message: 'Account created successfully. Please sign in.'
         }
-    }catch(error: any){
+    }catch(error){
 
         console.error("Error creating a user", error);
-        if(error.code === 'auth/email-already-exists'){
+        if((error as { code?: string })?.code === 'auth/email-already-exists'){
             return{
                 success: false,
                 message: 'This email is already in use.'
