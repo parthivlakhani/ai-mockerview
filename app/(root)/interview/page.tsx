@@ -1,17 +1,19 @@
 import React from 'react'
-import Agent from '@/components/Agent'
-import { getCurrentUser } from '@/lib/actions/auth.action'
+import InterviewForm from '@/components/InterviewForm'
 
-const page = async() => {
-  const user = await getCurrentUser();
+const page = () => {
   return (
     <>
-        <div>Interview Generation</div>
+      <section className='flex flex-col gap-2 mt-8'>
+        <h2>Create an Interview</h2>
+        <p>Pick a role, level and stack. The questions are written for you and saved to your account.</p>
+      </section>
 
-        <Agent userName={user?.name} userId={user?.id} type="generate" />
-
+      <section className='flex justify-center mt-8'>
+        <InterviewForm />
+      </section>
     </>
   )
 }
 
-export default page 
+export default page
