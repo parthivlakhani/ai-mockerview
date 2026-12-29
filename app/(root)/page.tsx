@@ -2,10 +2,18 @@ import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { dummyInterviews } from '@/constants'
 import InterviewCard from '@/components/InterviewCard'
+import { getCurrentUser } from '@/lib/actions/auth.action'
+import { getInterviewsByUserId, getLatestInterviews } from '@/lib/actions/general.action'
 
-const page = () => {
+const page = async () => {
+  const user = await getCurrentUser();
+
+  const [userInterviews, latestInterviews] = await Promise.all([
+    user ? getInterviewsByUserId(user.id) : Promise.resolve([] as Interview[]),
+    getLatestInterviews(user?.id ?? ''),
+  ]);
+
   return (
     <>
       <section className='card-cta'>
@@ -23,26 +31,40 @@ const page = () => {
 
       <section className='flex flex-col gap-6 mt-8'>
         <h2>Your Interviews</h2>
-        
-        <div className="interviews-section">
-          {dummyInterviews.map((interview)=>(
-            <InterviewCard key={interview.id} {...interview} />
-          ))}
-        </div>
+
+        {userInterviews.length > 0 ? (
+          <div className="interviews-section">
+            {userInterviews.map((interview) => (
+              <InterviewCard key={interview.id} {...interview} />
+            ))}
+          </div>
+        ) : (
+          <div className='card p-6'>
+            <p>You haven&apos;t created any interviews yet.</p>
+            <Link href='/interview' className='text-primary-200 font-semibold'>
+              Create your first interview
+            </Link>
+          </div>
+        )}
       </section>
+
       <section className='flex flex-col gap-6 mt-8'>
         <h2>Take an Interview</h2>
 
-        <div className="interviews-section">
-          {dummyInterviews.map((interview)=>(
-            <InterviewCard key={interview.id} {...interview} />
-          ))}
-
-          {/* <p>You haven&apos;t taken any interviews yet</p> */}
-        </div>
+        {latestInterviews.length > 0 ? (
+          <div className="interviews-section">
+            {latestInterviews.map((interview) => (
+              <InterviewCard key={interview.id} {...interview} />
+            ))}
+          </div>
+        ) : (
+          <div className='card p-6'>
+            <p>No interviews from other people yet.</p>
+          </div>
+        )}
       </section>
     </>
   )
 }
 
-export default page 
+export default page
