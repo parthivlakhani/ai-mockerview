@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Mockerview
 
-## Getting Started
+Mock interviews by voice. Pick a role, a level and a stack, and the app writes the questions and has a voice agent ask them out loud.
 
-First, run the development server:
+Live: https://ai-mockerview.vercel.app (email sign-up)
+
+## How it works
+
+1. Create an interview: role, level (junior, mid, senior), focus (technical, behavioural, mixed), stack and how many questions.
+2. `POST /api/vapi/generate` asks Gemini for the questions, parses them and saves the interview to Firestore against your account.
+3. On the interview page a Vapi voice agent asks the questions, and the newest line of the transcript appears as it talks.
+4. The home page lists your interviews and the newest interviews other users have created.
+
+## Stack
+
+Next.js (App Router) with TypeScript, Tailwind and shadcn/ui, Firebase Auth and Firestore with the admin SDK on the server, Vapi for the call, Gemini through the Vercel AI SDK.
+
+## What works, and what does not
+
+Working: email sign-up and sign-in, question generation, saved interviews, the voice call, and two unit test files for question parsing and input validation (`npm test`).
+
+Not built yet: feedback. The home page promises "instant feedback" and the cards show a score placeholder, but nothing is graded and the transcript is not saved after the call. It is a practice caller, not a graded mock interview.
+
+## Run it locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Environment: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` for Firestore, `NEXT_PUBLIC_VAPI_WEB_TOKEN` and `NEXT_PUBLIC_VAPI_ASSISTANT_ID` for the voice agent. Without the Vapi keys the interview page lists the questions as text instead of starting a call.
